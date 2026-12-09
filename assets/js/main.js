@@ -170,10 +170,30 @@ function renderBio(bio) {
     </div>
   `;
 
+  fitIdentityTitle(identity.querySelector(".identity-name"), bio.cardTitleShort);
   const emailButton = identity.querySelector(".email-copy");
   if (emailButton) attachEmailCopyButton(emailButton, bio.email);
 
   document.getElementById("bioText").innerHTML = renderLinkedSegments(bio.bio);
+}
+
+function fitIdentityTitle(heading, shortTitle) {
+  if (!shortTitle) return;
+
+  const fullTitle = heading.textContent;
+  const mobileLayout = window.matchMedia("(max-width: 820px)");
+  const range = document.createRange();
+  const updateTitle = () => {
+    if (heading.textContent !== fullTitle) heading.textContent = fullTitle;
+    if (!mobileLayout.matches) return;
+
+    range.selectNodeContents(heading);
+    if (range.getClientRects().length > 1) heading.textContent = shortTitle;
+  };
+
+  updateTitle();
+  window.addEventListener("resize", updateTitle);
+  document.fonts.ready.then(updateTitle);
 }
 
 function attachEmailCopyButton(button, email) {

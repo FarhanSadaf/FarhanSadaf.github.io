@@ -747,13 +747,14 @@ nav a,
     grid-template-columns: clamp(100px, 29vw, 148px) minmax(0, 1fr);
     align-items: start;
     column-gap: 12px;
-    padding: 13px;
+    padding: 10px 13px;
     border-radius: 21px;
   }
   .identity .portrait-frame {
-    --portrait-ratio: calc(4 / 5);
+    align-self: stretch;
+    aspect-ratio: auto;
     border-radius: 15px;
-    margin-bottom: 0;
+    margin-block: 8px;
   }
   .identity-details {
     --identity-details-gap: 10px;
