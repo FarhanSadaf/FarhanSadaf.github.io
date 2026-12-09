@@ -3,6 +3,7 @@ const DATA_PATHS = {
   bio: "data/bio.json",
   research: "data/research.json",
   awards: "data/awards.json",
+  experience: "data/experience.json",
   teaching: "data/teaching.json",
   service: "data/service.json",
   publications: "data/publications.json"
@@ -25,15 +26,17 @@ const DEFAULT_BIO = {
 
 const DEFAULT_RESEARCH = { categories: [] };
 const DEFAULT_AWARDS = { awards: [] };
+const DEFAULT_EXPERIENCE = { experience: [] };
 const DEFAULT_TEACHING = { courses: [] };
 const DEFAULT_SERVICE = { groups: [] };
-const DEFAULT_PUBLICATION_CONFIG = { sourceUrl: "", note: "", publications: [], pdfs: {}, duplicateAliases: {} };
+const DEFAULT_PUBLICATION_CONFIG = { sourceUrl: "", note: "* Indicates equal co-authorship", publications: [], pdfs: {}, duplicateAliases: {} };
 const DATA_LOAD_ERROR_MESSAGE = "Some site data could not be loaded. If you opened index.html directly, run: python3 -m http.server 8000";
 
 let allPublications = [];
 let hadDataLoadError = false;
 let publicationConfig = DEFAULT_PUBLICATION_CONFIG;
 let highlightedAuthorName = DEFAULT_SITE.title;
+let publicationFlashTimer;
 
 function setStatusMessage(message) {
   const status = document.getElementById("publicationStatus");
@@ -117,6 +120,7 @@ function renderSite(site) {
   setResponsiveResearchLabel(sections);
   document.getElementById("publicationsHeading").textContent = sections.publications;
   document.getElementById("awardsHeading").textContent = sections.awards;
+  document.getElementById("experienceHeading").textContent = sections.experience || "Experience";
   document.getElementById("teachingHeading").textContent = sections.teaching;
   document.getElementById("serviceHeading").textContent = sections.service;
 
@@ -142,22 +146,27 @@ function renderBio(bio) {
   highlightedAuthorName = bio.name || DEFAULT_SITE.title;
 
   identity.innerHTML = `
-    <img class="portrait" src="${htmlAttr(portrait.src || "")}" alt="${htmlAttr(portrait.alt || bio.name || "Portrait")}" />
-    <h2 class="identity-name">${escapeHtml(bio.cardTitle || bio.name || "")}</h2>
-    <p class="identity-role">${escapeHtml(bio.role || "")}</p>
-    <p class="identity-affiliation">${escapeHtml(bio.affiliation || "")}</p>
-    <div class="socials" aria-label="Academic and social links">
-      ${bio.email ? `
-        <button class="icon-btn email-copy" type="button" aria-label="Copy email address" title="Copy ${htmlAttr(bio.email)}">
-          <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-          <span class="email-copy-feedback" aria-live="polite" aria-atomic="true"></span>
-        </button>
-      ` : ""}
-      ${socials.map(item => `
-        <a class="icon-btn" href="${htmlAttr(item.url)}" aria-label="${htmlAttr(item.label)}" title="${htmlAttr(item.label)}">
-          <i class="${htmlAttr(item.iconClass)}"></i>
-        </a>
-      `).join("")}
+    <div class="portrait-frame">
+      <img class="portrait" src="${htmlAttr(portrait.src || "")}" alt="${htmlAttr(portrait.alt || bio.name || "Portrait")}" />
+    </div>
+    <div class="identity-details">
+      <h2 class="identity-name">${escapeHtml(bio.cardTitle || bio.name || "")}</h2>
+      <p class="identity-role">${escapeHtml(bio.role || "")}</p>
+      <p class="identity-affiliation">${escapeHtml(bio.affiliation || "")}</p>
+      <p class="bio identity-bio">${renderLinkedSegments(bio.bioMobile ?? bio.bio)}</p>
+      <div class="socials" aria-label="Academic and social links">
+        ${bio.email ? `
+          <button class="icon-btn email-copy" type="button" aria-label="Copy email address" title="Copy ${htmlAttr(bio.email)}">
+            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+            <span class="email-copy-feedback" aria-live="polite" aria-atomic="true"></span>
+          </button>
+        ` : ""}
+        ${socials.map(item => `
+          <a class="icon-btn" href="${htmlAttr(item.url)}" aria-label="${htmlAttr(item.label)}" title="${htmlAttr(item.label)}">
+            <i class="${htmlAttr(item.iconClass)}"></i>
+          </a>
+        `).join("")}
+      </div>
     </div>
   `;
 
@@ -194,13 +203,13 @@ function attachEmailCopyButton(button, email) {
 function renderResearch(research) {
   const grid = document.getElementById("researchGrid");
   const categories = Array.isArray(research.categories) ? research.categories : [];
-  grid.innerHTML = categories.map(category => {
+  grid.innerHTML = categories.map((category, index) => {
     const topics = Array.isArray(category.topics) ? category.topics : [];
     const isPaused = Boolean(category.pause);
     const stateLabel = isPaused ? "Paused" : "Playing";
     const iconClass = isPaused ? "fa-solid fa-pause" : "fa-solid fa-play";
     return `
-      <article class="research-card">
+      <article class="research-card${index === 0 ? " has-top-divider" : ""}">
         <button class="research-state" type="button" data-state="${isPaused ? "pause" : "play"}" aria-label="${stateLabel}: ${htmlAttr(category.name)}">
           <i class="${iconClass}" aria-hidden="true"></i>
         </button>
@@ -240,13 +249,13 @@ function attachResearchStateButtons() {
   });
 }
 
-function renderAwards(data) {
-  const list = document.getElementById("awardsList");
-  const awards = Array.isArray(data.awards) ? data.awards : [];
-  list.innerHTML = awards.map(award => `
-    <li class="award-item">
-      <span class="item-title">${escapeHtml(award.title)}</span>
-      <span class="item-meta">${escapeHtml(award.institution)}</span>
+function renderInstitutionList(listId, itemClass, items) {
+  const list = document.getElementById(listId);
+  const entries = Array.isArray(items) ? items : [];
+  list.innerHTML = entries.map(entry => `
+    <li class="${itemClass}">
+      <span class="item-title">${escapeHtml(entry.title)}</span>
+      <span class="item-meta">${escapeHtml([entry.institution, entry.dates].filter(Boolean).join(" · "))}</span>
     </li>
   `).join("");
 }
@@ -275,11 +284,6 @@ function renderService(data) {
       </ul>
     </article>
   `).join("");
-}
-
-function renderPublicationNote(config) {
-  const note = document.getElementById("publicationNote");
-  if (note) note.textContent = config.note || "";
 }
 
 function aliasMatchFromConfig(normalizedTitle) {
@@ -439,15 +443,26 @@ function renderPublications(publications, filter = "all") {
     </section>
   `).join("");
 
+  const note = document.getElementById("publicationNote");
+  if (note) {
+    note.textContent = container.querySelector(".equal-marker")
+      ? publicationConfig.note || DEFAULT_PUBLICATION_CONFIG.note
+      : "";
+  }
+
   attachPublicationInteractions();
-  highlightPublicationFromHash();
 }
 
-function flashPublication(item) {
-  if (!item) return;
+function clearPublicationFlash() {
+  window.clearTimeout(publicationFlashTimer);
   document.querySelectorAll(".pub-item.is-highlighted").forEach(highlighted => {
     highlighted.classList.remove("is-highlighted");
   });
+}
+
+function flashPublication(item) {
+  if (!item?.isConnected) return;
+  clearPublicationFlash();
   void item.offsetWidth;
   item.classList.add("is-highlighted");
 }
@@ -470,6 +485,7 @@ function attachPublicationFilters() {
       document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("is-active"));
       button.classList.add("is-active");
       renderPublications(allPublications, button.dataset.filter);
+      highlightPublicationFromHash();
     });
   });
 }
@@ -479,6 +495,7 @@ function attachResearchPublicationLinks() {
     const link = event.target.closest('a[href^="#pub-"]');
     if (!link) return;
     event.preventDefault();
+    clearPublicationFlash();
     const targetId = link.getAttribute("href");
     const allButton = document.querySelector('[data-filter="all"]');
     document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("is-active"));
@@ -488,7 +505,7 @@ function attachResearchPublicationLinks() {
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
       window.history.replaceState(null, "", targetId);
-      window.setTimeout(() => flashPublication(target), 280);
+      publicationFlashTimer = window.setTimeout(() => flashPublication(target), 280);
     }
   });
 }
@@ -573,11 +590,12 @@ function initDoubleTapZoomGuard() {
 }
 
 async function init() {
-  const [site, bio, research, awards, teaching, service, publicationSettings] = await Promise.all([
+  const [site, bio, research, awards, experience, teaching, service, publicationSettings] = await Promise.all([
     fetchJson(DATA_PATHS.site, DEFAULT_SITE),
     fetchJson(DATA_PATHS.bio, DEFAULT_BIO),
     fetchJson(DATA_PATHS.research, DEFAULT_RESEARCH),
     fetchJson(DATA_PATHS.awards, DEFAULT_AWARDS),
+    fetchJson(DATA_PATHS.experience, DEFAULT_EXPERIENCE),
     fetchJson(DATA_PATHS.teaching, DEFAULT_TEACHING),
     fetchJson(DATA_PATHS.service, DEFAULT_SERVICE),
     fetchJson(DATA_PATHS.publications, DEFAULT_PUBLICATION_CONFIG)
@@ -587,15 +605,16 @@ async function init() {
   renderBio({ ...DEFAULT_BIO, ...bio });
   renderResearch({ ...DEFAULT_RESEARCH, ...research });
   attachResearchStateButtons();
-  renderAwards({ ...DEFAULT_AWARDS, ...awards });
+  renderInstitutionList("awardsList", "award-item", awards?.awards);
+  renderInstitutionList("experienceList", "experience-item", experience?.experience);
   renderTeaching({ ...DEFAULT_TEACHING, ...teaching });
   renderService({ ...DEFAULT_SERVICE, ...service });
-  renderPublicationNote({ ...DEFAULT_PUBLICATION_CONFIG, ...publicationSettings });
 
   initTheme();
   initDoubleTapZoomGuard();
   allPublications = await loadPublications(publicationSettings);
   renderPublications(allPublications);
+  highlightPublicationFromHash();
   attachPublicationFilters();
   attachResearchPublicationLinks();
   window.addEventListener("hashchange", highlightPublicationFromHash);

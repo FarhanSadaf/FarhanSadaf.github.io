@@ -20,6 +20,7 @@
     ".pub-item",
     "#awardsHeading",
     ".award-item",
+    ".experience-item",
     "#teachingHeading",
     "#teachingList .course",
     "#serviceHeading",
@@ -92,8 +93,7 @@
         opacity: 0.24;
       }
 
-      .easter-egg-active .section,
-      .easter-egg-active .research-grid {
+      .easter-egg-active .section {
         border-color: transparent !important;
       }
 

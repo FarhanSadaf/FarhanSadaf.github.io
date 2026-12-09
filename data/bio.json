@@ -1,7 +1,7 @@
 {
   "name": "Farhan Sadaf",
   "cardTitle": "PhD Student in Computer Science",
-  "role": "Graduate Research Associate",
+  "role": "Research Associate",
   "affiliation": "Arizona State University",
   "lab": {
     "name": "Happy Lab",
@@ -25,7 +25,19 @@
       "url": "https://happyresearchlab.com/"
     },
     {
-      "text": ") Lab, where we study human-centered security and safety in AI systems."
+      "text": ") Lab, where I study human-centered security and safety in AI systems."
+    }
+  ],
+  "bioMobile": [
+    {
+      "text": "I study human-centered security and safety in AI systems at the "
+    },
+    {
+      "text": "Happy",
+      "url": "https://happyresearchlab.com/"
+    },
+    {
+      "text": " Lab."
     }
   ],
   "socials": [
