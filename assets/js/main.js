@@ -94,7 +94,7 @@ function renderLinkedSegments(segments) {
 
 function setResponsiveResearchLabel(sections) {
   const label = document.getElementById("researchLabel");
-  const mediaQuery = window.matchMedia("(max-width: 820px)");
+  const mediaQuery = window.matchMedia("(max-width: 600px)");
   const desktopLabel = sections.research || "";
   const mobileLabel = sections.researchMobile || desktopLabel;
   const updateLabel = () => {
@@ -181,7 +181,7 @@ function fitIdentityTitle(heading, shortTitle) {
   if (!shortTitle) return;
 
   const fullTitle = heading.textContent;
-  const mobileLayout = window.matchMedia("(max-width: 820px)");
+  const mobileLayout = window.matchMedia("(max-width: 720px)");
   const range = document.createRange();
   const updateTitle = () => {
     if (heading.textContent !== fullTitle) heading.textContent = fullTitle;
@@ -499,14 +499,29 @@ function attachPublicationInteractions() {
   });
 }
 
+function setPublicationFilter(filter) {
+  document.querySelectorAll(".filter-btn").forEach(button => {
+    button.classList.toggle("is-active", button.dataset.filter === filter);
+  });
+  renderPublications(allPublications, filter);
+}
+
 function attachPublicationFilters() {
   document.querySelectorAll(".filter-btn").forEach(button => {
     button.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("is-active"));
-      button.classList.add("is-active");
-      renderPublications(allPublications, button.dataset.filter);
+      setPublicationFilter(button.dataset.filter);
       highlightPublicationFromHash();
     });
+  });
+
+  document.getElementById("mainNav").addEventListener("click", event => {
+    if (!event.target.closest('a[href="#publications"]')) return;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    clearPublicationFlash();
+    if (!document.querySelector('.filter-btn.is-active[data-filter="all"]')) {
+      setPublicationFilter("all");
+    }
   });
 }
 
@@ -517,10 +532,7 @@ function attachResearchPublicationLinks() {
     event.preventDefault();
     clearPublicationFlash();
     const targetId = link.getAttribute("href");
-    const allButton = document.querySelector('[data-filter="all"]');
-    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("is-active"));
-    if (allButton) allButton.classList.add("is-active");
-    renderPublications(allPublications, "all");
+    setPublicationFilter("all");
     const target = document.querySelector(targetId);
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
