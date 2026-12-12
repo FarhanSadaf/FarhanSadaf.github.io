@@ -167,30 +167,40 @@ function renderBio(bio) {
     </div>
   `;
 
-  fitIdentityTitle(identity.querySelector(".identity-name"), bio.cardTitleShort);
+  fitIdentityText(identity, bio);
   const emailButton = identity.querySelector(".email-copy");
   if (emailButton) attachEmailCopyButton(emailButton, bio.email);
 
   document.getElementById("bioText").innerHTML = renderLinkedSegments(bio.bio);
 }
 
-function fitIdentityTitle(heading, shortTitle) {
-  if (!shortTitle) return;
+function fitIdentityText(identity, { cardTitleShort, roleShort }) {
+  if (!cardTitleShort && !roleShort) return;
 
+  const heading = identity.querySelector(".identity-name");
+  const role = identity.querySelector(".identity-role");
   const fullTitle = heading.textContent;
+  const fullRole = role.textContent;
   const mobileLayout = window.matchMedia("(max-width: 720px)");
   const range = document.createRange();
-  const updateTitle = () => {
-    if (heading.textContent !== fullTitle) heading.textContent = fullTitle;
-    if (!mobileLayout.matches) return;
-
-    range.selectNodeContents(heading);
-    if (range.getClientRects().length > 1) heading.textContent = shortTitle;
+  const wraps = element => {
+    range.selectNodeContents(element);
+    return range.getClientRects().length > 1;
   };
 
-  updateTitle();
-  window.addEventListener("resize", updateTitle);
-  document.fonts.ready.then(updateTitle);
+  const updateText = () => {
+    if (heading.textContent !== fullTitle) heading.textContent = fullTitle;
+    if (role.textContent !== fullRole) role.textContent = fullRole;
+    if (!mobileLayout.matches) return;
+
+    const useShortTitle = cardTitleShort && wraps(heading);
+    if (useShortTitle) heading.textContent = cardTitleShort;
+    if (roleShort && (useShortTitle || wraps(role))) role.textContent = roleShort;
+  };
+
+  updateText();
+  window.addEventListener("resize", updateText);
+  document.fonts.ready.then(updateText);
 }
 
 function attachEmailCopyButton(button, email) {
@@ -451,6 +461,7 @@ function renderPublications(publications, filter = "all") {
     <section class="pub-year" aria-label="Publications from ${escapeHtml(year)}">
       <div class="year-label">${escapeHtml(year)}</div>
       <div class="pub-list">
+        <span class="pub-list-rule" aria-hidden="true"></span>
         ${groups[year].map(pub => `
           <article class="pub-item" id="${htmlAttr(pub.id || pub.canonicalKey)}" data-type="${htmlAttr(pub.type)}">
             <p class="pub-title"><a href="${htmlAttr(publicationTitleHref(pub))}">${escapeHtml(pub.title)}</a></p>

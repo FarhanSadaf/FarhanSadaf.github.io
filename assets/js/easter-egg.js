@@ -17,6 +17,7 @@
     ".publication-note:not(:empty)",
     ".pub-controls",
     ".year-label",
+    ".pub-list-rule",
     ".pub-item",
     "#awardsHeading",
     ".award-item",

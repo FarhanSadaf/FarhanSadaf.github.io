@@ -2,7 +2,8 @@
   "name": "Farhan Sadaf",
   "cardTitle": "PhD Student in Computer Science",
   "cardTitleShort": "PhD Student in CS",
-  "role": "Research Associate",
+  "role": "Graduate Research Associate",
+  "roleShort": "Research Associate",
   "affiliation": "Arizona State University",
   "lab": {
     "name": "Happy Lab",
