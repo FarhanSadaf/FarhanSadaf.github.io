@@ -259,7 +259,7 @@ function attachResearchStateButtons() {
       const buttonRect = button.getBoundingClientRect();
       feedback.style.setProperty("--tooltip-left", `${buttonRect.left - blockRect.left + (buttonRect.width / 2)}px`);
       feedback.style.setProperty("--tooltip-top", `${buttonRect.top - blockRect.top}px`);
-      feedback.textContent = button.dataset.state === "pause" ? "Taking a break!" : "Work in progress...";
+      feedback.textContent = button.dataset.state === "pause" ? "Past research" : "Current research";
       feedback.classList.add("is-visible");
 
       feedbackTimer = window.setTimeout(() => {
