@@ -20,7 +20,6 @@
     ".pub-item",
     "#awardsHeading",
     ".award-item",
-    ".experience-item",
     "#teachingHeading",
     "#teachingList .course",
     "#serviceHeading",

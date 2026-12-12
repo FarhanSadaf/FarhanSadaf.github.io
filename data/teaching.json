@@ -4,65 +4,47 @@
   "courses": [
     {
       "title": "Digital Logic Design",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2023-24",
+      "time": "Session 2023-2024",
       "code": "CSE 1203"
     },
     {
       "title": "Microprocessors and Microcontrollers",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2021-24",
+      "time": "Sessions 2023-2024, 2022-2023, 2021-2022",
       "code": "CSE 2203/2103/3115 & CSE 2204/3116"
     },
     {
       "title": "Computer Networks",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2023-24",
+      "time": "Session 2023-2024",
       "code": "CSE 4106"
     },
     {
       "title": "Data Mining",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2022-23",
+      "time": "Session 2022-2023",
       "code": "CSE 4239"
     },
     {
       "title": "Database Systems",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2022-23",
+      "time": "Session 2022-2023",
       "code": "CSE 3209"
     },
     {
       "title": "Computer Programming",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2022-23",
+      "time": "Session 2022-2023",
       "code": "CSE 1215"
     },
     {
       "title": "Numerical Methods",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2022-23",
+      "time": "Session 2022-2023",
       "code": "CSE 2208"
     },
     {
       "title": "Web Programming",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2021-23",
+      "time": "Sessions 2022-2023, 2021-2022",
       "code": "CSE 3100"
     },
     {
       "title": "Peripherals and Interfacing",
-      "role": "Lecturer",
-      "institution": "Khulna University of Engineering & Technology",
-      "session": "2021-22",
+      "time": "Session 2021-2022",
       "code": "CSE 3103"
     }
   ]
