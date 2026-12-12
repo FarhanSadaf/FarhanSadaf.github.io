@@ -2,8 +2,11 @@
   --bg: #141613;
   --text: #ebeee8;
   --text-emphasis: color-mix(in srgb, var(--text) 85%, var(--bg));
-  --text-title: var(--text-emphasis);
+  --text-title: color-mix(in srgb, var(--text-emphasis), white var(--bold-brightness));
   --heading-color: color-mix(in srgb, var(--text-emphasis) 70%, var(--accent));
+  --bold-brightness: 12%;
+  --bold-text-shadow: 0 0 3px rgb(255 255 255 / 0.15);
+  --link-text-shadow: 0 0 4px color-mix(in srgb, currentColor 27%, transparent);
   --muted: #aab2a5;
   --muted-2: #8e9889;
   --line: var(--button-border);
@@ -14,11 +17,16 @@
   --button-border: #485441;
   --max: 1120px;
   --sticky-offset: 136px;
+  /* Scale section text between 320px and 720px at the default root size. */
+  --section-type-adjustment: clamp(-0.125rem, (100vw - 45rem) / 200, 0rem);
 }
 
 html[data-theme="light"] {
   --bg: #f0e6cf;
   --text: #202832;
+  --bold-brightness: 1.5%;
+  --bold-text-shadow: 0 0 2px rgb(255 255 255 / 0.22);
+  --link-text-shadow: 0 0 3px color-mix(in srgb, currentColor 16%, transparent);
   --muted: #596675;
   --muted-2: #74808c;
   --line: var(--button-border);
@@ -68,6 +76,9 @@ a {
 
 a:hover { color: var(--accent-strong); }
 
+a:hover,
+a:focus-visible { text-shadow: var(--link-text-shadow); }
+
 .site {
   --site-gutter: clamp(26px, 10vw - 64px, 48px);
   width: min(var(--max), calc(100% - 2 * var(--site-gutter)));
@@ -101,7 +112,6 @@ header {
 .brand {
   font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
   font-size: clamp(1.8rem, 2.9vw, 2.18rem);
-  color: var(--heading-color);
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -248,7 +258,6 @@ main {
 }
 
 .identity-name {
-  color: var(--text);
   font-family: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.92rem;
   font-weight: 800;
@@ -344,7 +353,6 @@ main {
 
 .section-label {
   margin: 0 0 12px;
-  color: var(--accent);
   font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
   font-size: 0.72rem;
   font-style: normal;
@@ -460,9 +468,16 @@ main {
   scroll-margin-top: var(--sticky-offset);
 }
 
+.section,
+.pub-item,
+.award-item,
+.course {
+  font-size: calc(14px + var(--section-type-adjustment) * 0.35);
+}
+
 h2 {
   font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
-  font-size: 1.28rem;
+  font-size: calc(1.28rem + var(--section-type-adjustment));
   letter-spacing: -0.015em;
   margin: 0 0 14px;
 }
@@ -483,7 +498,7 @@ h2 {
 
 .publication-note {
   color: var(--muted-2);
-  font-size: 0.84rem;
+  font-size: calc(0.84rem + var(--section-type-adjustment) * 0.2);
   margin: -6px 0 12px;
 }
 
@@ -498,14 +513,14 @@ h2 {
   background: transparent;
   color: var(--text-emphasis);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: calc(0.84rem + var(--section-type-adjustment) * 0.2);
   cursor: pointer;
   text-decoration: none;
 }
 
 .pub-action {
   padding: 3px 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem + var(--section-type-adjustment) * 0.2);
 }
 
 .filter-btn.is-active,
@@ -526,9 +541,7 @@ h2 {
 .pub-year:last-child { margin-bottom: 12px; }
 
 .year-label {
-  color: var(--heading-color);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--heading-color) 32%, transparent);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem + var(--section-type-adjustment) * 0.4);
   line-height: 1.32;
 }
 
@@ -559,12 +572,7 @@ h2 {
 
 .pub-item { scroll-margin-top: var(--sticky-offset); }
 
-.pub-title {
-  margin: 0 0 4px;
-  font-weight: 800;
-  line-height: 1.32;
-  font-size: 1.01rem;
-}
+.pub-title { margin: 0 0 5px; }
 
 .pub-title a { text-decoration: none; }
 
@@ -599,12 +607,7 @@ h2 {
 }
 
 .authors,
-.venue {
-  margin: 0;
-  color: var(--muted);
-}
-
-.authors strong { color: var(--text-emphasis); }
+.venue { margin: 0; }
 
 .equal-marker {
   color: inherit;
@@ -644,15 +647,14 @@ h2 {
 .item-meta { display: block; }
 
 .item-meta,
-.course ul {
-  margin: 5px 0 0;
-  color: var(--muted);
-}
+.course ul { margin: 5px 0 0; }
 
-.bio,
-h2 {
-  color: var(--text-emphasis);
-}
+.authors,
+.venue,
+.item-meta,
+.course ul { color: var(--muted); }
+
+.bio { color: var(--text-emphasis); }
 
 .course h3,
 .pub-title,
@@ -660,17 +662,34 @@ h2 {
   color: var(--text-title);
 }
 
+.brand,
 nav a,
-.section > h2 {
-  color: var(--heading-color);
+h2,
+.year-label {
+  color: color-mix(in srgb, var(--heading-color), white var(--bold-brightness));
 }
 
 .identity-name,
-.identity-role {
-  color: var(--accent);
+.section-label {
+  color: color-mix(in srgb, var(--accent), white var(--bold-brightness));
 }
 
+.identity-role { color: var(--accent); }
 .identity-affiliation { color: var(--muted); }
+
+b,
+strong { color: color-mix(in srgb, currentColor, white var(--bold-brightness)); }
+
+.brand,
+nav a,
+h2,
+.section-label,
+.year-label,
+.course h3,
+.pub-title,
+.item-title,
+b,
+strong { text-shadow: var(--bold-text-shadow); }
 
 .course {
   margin: 0 0 24px;
@@ -680,24 +699,29 @@ nav a,
 
 .year-label,
 .course h3,
+.pub-title,
 .item-title {
   font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
   font-weight: 700;
 }
 
 .course h3,
+.pub-title,
 .item-title {
-  font-size: 1rem;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
-.course h3 { margin: 0; }
+.course h3 {
+  font-size: 1rem;
+  margin: 0;
+}
 
 #teaching .course h3,
 #service .course h3,
+.pub-title,
 .item-title {
-  font-size: 0.8375rem;
+  font-size: calc(0.8375rem + var(--section-type-adjustment) * 0.2);
 }
 
 .course ul { padding-left: 23px; }
@@ -706,7 +730,7 @@ nav a,
 
 .status {
   color: var(--muted-2);
-  font-size: 0.84rem;
+  font-size: calc(0.84rem + var(--section-type-adjustment) * 0.2);
   margin-top: 8px;
 }
 
