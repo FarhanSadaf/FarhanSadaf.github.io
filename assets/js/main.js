@@ -29,18 +29,11 @@ const DEFAULT_TEACHING = { courses: [] };
 const DEFAULT_SERVICE = { groups: [] };
 const DEFAULT_PUBLICATION_CONFIG = { sourceUrl: "", note: "* Indicates equal co-authorship", publications: [], pdfs: {}, duplicateAliases: {} };
 const PUBLICATION_AREA_INPUT = '#publicationAreaOptions input[name="publication-area"]';
-const DATA_LOAD_ERROR_MESSAGE = "Some site data could not be loaded. If you opened index.html directly, run: python3 -m http.server 8000";
 
 let allPublications = [];
-let hadDataLoadError = false;
 let publicationConfig = DEFAULT_PUBLICATION_CONFIG;
 let highlightedAuthorName = DEFAULT_SITE.title;
 let publicationFlashTimer;
-
-function setStatusMessage(message) {
-  const status = document.getElementById("publicationStatus");
-  if (status) status.textContent = message;
-}
 
 async function fetchJson(path, fallback) {
   try {
@@ -48,8 +41,6 @@ async function fetchJson(path, fallback) {
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
     return await response.json();
   } catch (error) {
-    hadDataLoadError = true;
-    setStatusMessage(DATA_LOAD_ERROR_MESSAGE);
     console.warn(`Using fallback for ${path}:`, error);
     return fallback;
   }
@@ -380,14 +371,10 @@ function dedupePublications(publications) {
 }
 
 async function loadPublications(config) {
-  const status = document.getElementById("publicationStatus");
   publicationConfig = { ...DEFAULT_PUBLICATION_CONFIG, ...(config || {}) };
   const localPublications = Array.isArray(publicationConfig.publications) ? publicationConfig.publications : [];
 
   if (!publicationConfig.sourceUrl) {
-    if (!hadDataLoadError) {
-      status.textContent = localPublications.length ? "" : "No publication data available.";
-    }
     return dedupePublications(localPublications);
   }
 
@@ -395,12 +382,9 @@ async function loadPublications(config) {
     const response = await fetch(publicationConfig.sourceUrl, { cache: "no-store" });
     if (!response.ok) throw new Error(`Publication endpoint returned ${response.status}`);
     const data = await response.json();
-    status.textContent = hadDataLoadError ? DATA_LOAD_ERROR_MESSAGE : "";
     return dedupePublications(Array.isArray(data) ? data : data.publications || []);
   } catch (error) {
-    status.textContent = localPublications.length
-      ? "Could not load the publication endpoint; showing publications from data/publications.json."
-      : DATA_LOAD_ERROR_MESSAGE;
+    console.warn(`Using local publications after ${publicationConfig.sourceUrl} failed:`, error);
     return dedupePublications(localPublications);
   }
 }
