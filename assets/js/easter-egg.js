@@ -37,7 +37,7 @@
   let activePointer = null;
   let activeGamePiece = null;
   let suppressNextThemeBurst = false;
-  let publicationFilterToRestore = null;
+  let publicationAreasToRestore = null;
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -119,30 +119,6 @@
         const rect = source.getBoundingClientRect();
         return rect.width > 8 && rect.height > 8;
       });
-  }
-
-  function getActivePublicationFilter() {
-    return document.querySelector(".filter-btn.is-active")?.dataset.filter || "all";
-  }
-
-  function showAllPublicationsForPieces() {
-    publicationFilterToRestore = getActivePublicationFilter();
-
-    if (publicationFilterToRestore === "all") return;
-
-    const allButton = document.querySelector('.filter-btn[data-filter="all"]');
-    if (allButton) allButton.click();
-  }
-
-  function restorePublicationFilter() {
-    if (!publicationFilterToRestore || publicationFilterToRestore === "all") {
-      publicationFilterToRestore = null;
-      return;
-    }
-
-    const filterButton = document.querySelector(`.filter-btn[data-filter="${publicationFilterToRestore}"]`);
-    publicationFilterToRestore = null;
-    if (filterButton) filterButton.click();
   }
 
   function makePiece(source, index) {
@@ -509,7 +485,8 @@
 
     document.querySelector(".theme-hint")?.remove();
     document.getElementById("themeToggle")?.removeAttribute("aria-describedby");
-    showAllPublicationsForPieces();
+    publicationAreasToRestore = getPublicationAreaFilter();
+    if (publicationAreasToRestore !== null) setPublicationAreas(null);
     injectStyles();
     layer = document.createElement("div");
     layer.className = "easter-egg-layer";
@@ -564,7 +541,8 @@
     if (window.visualViewport) {
       window.visualViewport.removeEventListener("resize", keepPiecesInViewport);
     }
-    restorePublicationFilter();
+    if (publicationAreasToRestore !== null) setPublicationAreas(publicationAreasToRestore);
+    publicationAreasToRestore = null;
   }
 
   function handleThemeBurst() {

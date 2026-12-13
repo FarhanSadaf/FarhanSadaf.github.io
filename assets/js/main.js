@@ -28,6 +28,7 @@ const DEFAULT_AWARDS = { awards: [] };
 const DEFAULT_TEACHING = { courses: [] };
 const DEFAULT_SERVICE = { groups: [] };
 const DEFAULT_PUBLICATION_CONFIG = { sourceUrl: "", note: "* Indicates equal co-authorship", publications: [], pdfs: {}, duplicateAliases: {} };
+const PUBLICATION_AREA_INPUT = '#publicationAreaOptions input[name="publication-area"]';
 const DATA_LOAD_ERROR_MESSAGE = "Some site data could not be loaded. If you opened index.html directly, run: python3 -m http.server 8000";
 
 let allPublications = [];
@@ -340,14 +341,6 @@ function canonicalize(pub) {
   return pub.canonicalKey || aliasMatchFromConfig(normalized) || (defaultRule && defaultRule.canonicalKey) || slugify(pub.title);
 }
 
-function inferType(pub) {
-  const venue = normalizeTitle(pub.venue || "");
-  if (/journal|visual computer|data in brief/.test(venue)) return "journal";
-  if (/conference|iccit|eict|iceee|big data|iot|machine learning|ieee/.test(venue)) return "conference";
-  if (/arxiv|preprint|ssrn/.test(venue)) return "preprint";
-  return pub.type || "conference";
-}
-
 function scorePublication(pub) {
   const venue = normalizeTitle(pub.venue || "");
   let score = 0;
@@ -364,6 +357,9 @@ function applyPublicationConfig(pub) {
   return {
     ...pub,
     canonicalKey,
+    area: Array.isArray(pub.area)
+      ? pub.area.filter(area => typeof area === "string").map(area => area.trim()).filter(Boolean)
+      : [],
     pdf: pub.pdf || pdfs[pub.id] || pdfs[canonicalKey] || pdfs[normalizeTitle(pub.title)] || ""
   };
 }
@@ -371,11 +367,7 @@ function applyPublicationConfig(pub) {
 function dedupePublications(publications) {
   const best = new Map();
   publications.forEach(pub => {
-    const enriched = applyPublicationConfig({
-      ...pub,
-      type: pub.type || inferType(pub),
-      canonicalKey: pub.canonicalKey || canonicalize(pub)
-    });
+    const enriched = applyPublicationConfig(pub);
     const existing = best.get(enriched.canonicalKey);
     if (!existing || scorePublication(enriched) > scorePublication(existing)) {
       best.set(enriched.canonicalKey, enriched);
@@ -451,9 +443,12 @@ function formatAuthors(pub) {
   }).join(", ");
 }
 
-function renderPublications(publications, filter = "all") {
+function renderPublications() {
   const container = document.getElementById("publicationList");
-  const filtered = filter === "all" ? publications : publications.filter(pub => pub.type === filter);
+  const areas = getPublicationAreaFilter();
+  const filtered = areas === null
+    ? allPublications
+    : allPublications.filter(pub => pub.area.some(area => areas.includes(area)));
   const groups = groupByYear(filtered);
   const years = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
 
@@ -463,7 +458,7 @@ function renderPublications(publications, filter = "all") {
       <div class="pub-list">
         <span class="pub-list-rule" aria-hidden="true"></span>
         ${groups[year].map(pub => `
-          <article class="pub-item" id="${htmlAttr(pub.id || pub.canonicalKey)}" data-type="${htmlAttr(pub.type)}">
+          <article class="pub-item" id="${htmlAttr(pub.id || pub.canonicalKey)}">
             <p class="pub-title"><a href="${htmlAttr(publicationTitleHref(pub))}">${escapeHtml(pub.title)}</a></p>
             <p class="authors">${formatAuthors(pub)}</p>
             <p class="venue">${escapeHtml(pub.venue)}</p>
@@ -474,12 +469,9 @@ function renderPublications(publications, filter = "all") {
     </section>
   `).join("");
 
-  const note = document.getElementById("publicationNote");
-  if (note) {
-    note.textContent = container.querySelector(".equal-marker")
-      ? publicationConfig.note || DEFAULT_PUBLICATION_CONFIG.note
-      : "";
-  }
+  document.getElementById("publicationNote").textContent = container.querySelector(".equal-marker")
+    ? publicationConfig.note || DEFAULT_PUBLICATION_CONFIG.note
+    : "";
 
   attachPublicationInteractions();
 }
@@ -510,29 +502,59 @@ function attachPublicationInteractions() {
   });
 }
 
-function setPublicationFilter(filter) {
-  document.querySelectorAll(".filter-btn").forEach(button => {
-    button.classList.toggle("is-active", button.dataset.filter === filter);
-  });
-  renderPublications(allPublications, filter);
+function getPublicationAreaFilter() {
+  const allOption = document.getElementById("publicationAreaAll");
+  if (!allOption || allOption.checked) return null;
+  return Array.from(document.querySelectorAll(`${PUBLICATION_AREA_INPUT}:checked`), input => input.value);
 }
 
-function attachPublicationFilters() {
-  document.querySelectorAll(".filter-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      setPublicationFilter(button.dataset.filter);
-      highlightPublicationFromHash();
-    });
+function setPublicationAreas(areas) {
+  const showAll = areas === null;
+  document.getElementById("publicationAreaAll").checked = showAll;
+  document.querySelectorAll(PUBLICATION_AREA_INPUT).forEach(input => {
+    input.checked = showAll || areas.includes(input.value);
   });
+  renderPublications();
+}
+
+function attachPublicationFilters(researchCategories) {
+  const control = document.getElementById("pubFilters");
+  const summary = document.getElementById("publicationFilterLabel");
+  const options = document.getElementById("publicationAreaOptions");
+  const publicationAreas = new Set(allPublications.flatMap(pub => pub.area));
+  const researchAreas = Array.isArray(researchCategories) ? researchCategories.map(category => category.name) : [];
+  const areas = [...new Set([...researchAreas, ...publicationAreas])].filter(area => publicationAreas.has(area));
+
+  options.innerHTML = `
+    <label><input type="checkbox" id="publicationAreaAll"> All</label>
+    ${areas.map(area => `
+      <label><input type="checkbox" name="publication-area" value="${htmlAttr(area)}"> ${escapeHtml(area)}</label>
+    `).join("")}
+  `;
+  control.hidden = !areas.length;
+  const allOption = document.getElementById("publicationAreaAll");
+
+  options.addEventListener("change", event => {
+    if (event.target === allOption) {
+      setPublicationAreas(allOption.checked ? null : []);
+    } else {
+      setPublicationAreas(allOption.checked ? [event.target.value] : getPublicationAreaFilter());
+    }
+    highlightPublicationFromHash();
+  });
+
+  document.addEventListener("click", event => {
+    if (!control.open || !allOption.checked) return;
+    if (summary.contains(event.target) || options.contains(event.target)) return;
+    control.open = false;
+  }, { capture: true });
 
   document.getElementById("mainNav").addEventListener("click", event => {
     if (!event.target.closest('a[href="#publications"]')) return;
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     clearPublicationFlash();
-    if (!document.querySelector('.filter-btn.is-active[data-filter="all"]')) {
-      setPublicationFilter("all");
-    }
+    if (getPublicationAreaFilter() !== null) setPublicationAreas(null);
   });
 }
 
@@ -543,7 +565,7 @@ function attachResearchPublicationLinks() {
     event.preventDefault();
     clearPublicationFlash();
     const targetId = link.getAttribute("href");
-    setPublicationFilter("all");
+    if (getPublicationAreaFilter() !== null) setPublicationAreas(null);
     const target = document.querySelector(targetId);
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -609,6 +631,10 @@ function initDoubleTapZoomGuard() {
   document.addEventListener("touchend", event => {
     if (!event.changedTouches || event.changedTouches.length !== 1) return;
     if (event.touches && event.touches.length > 0) return;
+    if (event.target.closest(".pub-controls")) {
+      lastTapTime = 0;
+      return;
+    }
 
     const touch = event.changedTouches[0];
     const now = Date.now();
@@ -654,9 +680,9 @@ async function init() {
   initTheme();
   initDoubleTapZoomGuard();
   allPublications = await loadPublications(publicationSettings);
-  renderPublications(allPublications);
+  attachPublicationFilters(research?.categories);
+  setPublicationAreas(null);
   highlightPublicationFromHash();
-  attachPublicationFilters();
   attachResearchPublicationLinks();
   window.addEventListener("hashchange", highlightPublicationFromHash);
 }

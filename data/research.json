@@ -25,7 +25,7 @@
       ]
     },
     {
-      "name": "Naural Language Processing",
+      "name": "Natural Language Processing",
       "pause": true,
       "topics": [
         { "label": "Dialect translation", "href": "#pub-kothon" },

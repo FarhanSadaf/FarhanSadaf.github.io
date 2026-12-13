@@ -9,7 +9,7 @@
       "venue": "Data in Brief, 2026",
       "year": 2026,
       "order": 1,
-      "type": "journal",
+      "area": ["Natural Language Processing"],
       "link": "https://doi.org/10.1016/j.dib.2026.112789",
       "doi": "10.1016/j.dib.2026.112789",
       "canonicalKey": "kothon-dialect-translation"
@@ -21,7 +21,7 @@
       "venue": "The Visual Computer, 2025",
       "year": 2025,
       "order": 1,
-      "type": "journal",
+      "area": ["Computer Vision"],
       "link": "https://doi.org/10.1007/s00371-025-03972-z",
       "doi": "10.1007/s00371-025-03972-z",
       "canonicalKey": "monocular-depth-estimation"
@@ -33,7 +33,7 @@
       "venue": "arXiv, 2025",
       "year": 2025,
       "order": 2,
-      "type": "preprint",
+      "area": ["Computer Vision"],
       "link": "https://arxiv.org/abs/2504.20976",
       "arxiv": "2504.20976",
       "equalContributionAuthorCount": 3,
@@ -46,7 +46,7 @@
       "venue": "28th International Conference on Computer and Information Technology (ICCIT), 2025",
       "year": 2025,
       "order": 3,
-      "type": "conference",
+      "area": ["Computer Vision"],
       "link": "https://doi.org/10.1109/ICCIT68739.2025.11491692",
       "doi": "10.1109/ICCIT68739.2025.11491692",
       "canonicalKey": "banganet-bangla-handwritten-text-recognition"
@@ -58,7 +58,7 @@
       "venue": "26th International Conference on Computer and Information Technology (ICCIT), 2023",
       "year": 2023,
       "order": 3,
-      "type": "conference",
+      "area": ["Computer Vision"],
       "link": "https://doi.org/10.1109/ICCIT60459.2023.10441186",
       "doi": "10.1109/ICCIT60459.2023.10441186",
       "canonicalKey": "non-invasive-blood-component-measurement"
@@ -70,7 +70,7 @@
       "venue": "6th International Conference on Electrical Information and Communication Technology (EICT), 2023",
       "year": 2023,
       "order": 2,
-      "type": "conference",
+      "area": ["Natural Language Processing"],
       "link": "https://doi.org/10.1109/EICT61409.2023.10427966",
       "doi": "10.1109/EICT61409.2023.10427966",
       "canonicalKey": "banglamedner"
@@ -82,7 +82,7 @@
       "venue": "International Conference on Big Data, IoT and Machine Learning (BIM), 2023",
       "year": 2023,
       "order": 1,
-      "type": "conference",
+      "area": ["Natural Language Processing"],
       "link": "https://doi.org/10.1007/978-981-99-8937-9_42",
       "doi": "10.1007/978-981-99-8937-9_42",
       "canonicalKey": "bangla-affective-database"
@@ -94,7 +94,7 @@
       "venue": "3rd International Conference on Electrical & Electronic Engineering (ICEEE), 2021",
       "year": 2021,
       "order": 1,
-      "type": "conference",
+      "area": ["Computer Vision"],
       "link": "https://doi.org/10.1109/ICEEE54059.2021.9718890",
       "doi": "10.1109/ICEEE54059.2021.9718890",
       "canonicalKey": "offline-bangla-handwritten-text-recognition"

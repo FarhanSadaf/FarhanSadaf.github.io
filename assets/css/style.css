@@ -488,13 +488,85 @@ h2 {
   margin: -4px 0 16px;
 }
 
+#publicationsHeading { margin-bottom: 8px; }
+
 .pub-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
   margin-bottom: 15px;
+  color: var(--muted);
+  font-size: calc(0.84rem + var(--section-type-adjustment) * 0.2);
+  touch-action: manipulation;
 }
+
+.pub-controls summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pub-controls summary::-webkit-details-marker { display: none; }
+
+.pub-controls summary::after {
+  content: "";
+  width: 0.42em;
+  height: 0.42em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-0.12em) rotate(45deg);
+}
+
+.pub-controls[open] summary::after {
+  transform: translateY(0.12em) rotate(225deg);
+}
+
+.pub-controls summary:hover,
+.pub-controls[open] summary { color: var(--accent-strong); }
+
+.pub-controls summary:focus-visible,
+.pub-area-options input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pub-area-options {
+  width: max-content;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid var(--button-border);
+  border-radius: 8px;
+  background: var(--button);
+  color: var(--text-emphasis);
+}
+
+html[data-theme="light"] .pub-area-options {
+  background: color-mix(in srgb, var(--bg) 65%, var(--button));
+}
+
+.pub-area-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pub-area-options label:hover,
+.pub-area-options label:focus-within {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.pub-area-options input {
+  flex: none;
+  margin: 0;
+  color-scheme: dark;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+html[data-theme="light"] .pub-area-options input { color-scheme: light; }
 
 .publication-note {
   color: var(--muted-2);
@@ -504,7 +576,6 @@ h2 {
 
 .publication-note:empty { display: none; }
 
-.filter-btn,
 .small-btn,
 .pub-action {
   border: 1px solid var(--button-border);
@@ -523,8 +594,6 @@ h2 {
   font-size: calc(0.8rem + var(--section-type-adjustment) * 0.2);
 }
 
-.filter-btn.is-active,
-.filter-btn:hover,
 .small-btn:hover,
 .pub-action:hover {
   border-color: var(--accent);

@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261212-8" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261213-10" />
 </head>
 
 <body>
@@ -53,12 +53,11 @@
 
       <section class="section" id="publications">
         <h2 id="publicationsHeading">Publications</h2>
+        <details class="pub-controls" id="pubFilters" hidden>
+          <summary id="publicationFilterLabel">Filter by research area</summary>
+          <div class="pub-area-options" id="publicationAreaOptions" role="group" aria-labelledby="publicationFilterLabel"></div>
+        </details>
         <p class="publication-note" id="publicationNote"></p>
-        <div class="pub-controls" id="pubFilters" aria-label="Publication filters">
-          <button class="filter-btn is-active" type="button" data-filter="all">All</button>
-          <button class="filter-btn" type="button" data-filter="conference">Conference</button>
-          <button class="filter-btn" type="button" data-filter="journal">Journals</button>
-        </div>
 
         <div id="publicationList"></div>
         <div class="status" id="publicationStatus"></div>
@@ -83,8 +82,8 @@
     <div class="bottom-rule"></div>
   </div>
 
-  <script src="assets/js/main.js?v=20261212-8" defer></script>
+  <script src="assets/js/main.js?v=20261213-9" defer></script>
   <script src="assets/js/game.js?v=20261108-4" defer></script>
-  <script src="assets/js/easter-egg.js?v=20261212-2" defer></script>
+  <script src="assets/js/easter-egg.js?v=20261213-5" defer></script>
 </body>
 </html>
