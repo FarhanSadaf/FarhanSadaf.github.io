@@ -627,6 +627,14 @@ html[data-theme="light"] .pub-area-options input { color-scheme: light; }
   line-height: 1.32;
 }
 
+@media (width > 600px) {
+  .year-label {
+    position: sticky;
+    top: var(--sticky-offset);
+    align-self: start;
+  }
+}
+
 .pub-list {
   position: relative;
   display: grid;
