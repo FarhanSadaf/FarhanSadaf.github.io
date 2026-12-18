@@ -509,12 +509,14 @@ function attachPublicationFilters(researchCategories) {
   const researchAreas = Array.isArray(researchCategories) ? researchCategories.map(category => category.name) : [];
   const areas = [...new Set([...researchAreas, ...publicationAreas])].filter(area => publicationAreas.has(area));
 
-  options.innerHTML = `
-    <label><input type="checkbox" id="publicationAreaAll"> All</label>
-    ${areas.map(area => `
-      <label><input type="checkbox" name="publication-area" value="${htmlAttr(area)}"> ${escapeHtml(area)}</label>
-    `).join("")}
-  `;
+  const areaLabels = areas.map(area => `
+    <label><input type="checkbox" name="publication-area" value="${htmlAttr(area)}"> <span>${escapeHtml(area)}</span></label>
+  `);
+  const rows = [];
+  for (let index = 0; index < areaLabels.length; index += 2) {
+    rows.push(`<div class="pub-area-row">${areaLabels.slice(index, index + 2).join("")}</div>`);
+  }
+  options.innerHTML = `<label><input type="checkbox" id="publicationAreaAll"> <span>All</span></label>${rows.join("")}`;
   control.hidden = !areas.length;
   const allOption = document.getElementById("publicationAreaAll");
 
